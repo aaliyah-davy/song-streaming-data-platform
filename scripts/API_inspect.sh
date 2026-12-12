@@ -3,7 +3,7 @@
 source .env
 
 curl -s -H "Authorization: Token $LISTENBRAINZ_TOKEN" \
-  "https://api.listenbrainz.org/1/user/$LISTENBRAIN_USER/listens?count=5" \
+  "https://api.listenbrainz.org/1/user/$LISTENBRAINZ_USER/listens?count=5" \
   | python3 -c "
 import json, sys
 for l in json.load(sys.stdin)['payload']['listens']:
@@ -12,7 +12,7 @@ for l in json.load(sys.stdin)['payload']['listens']:
 "
 
 curl -s -H "Authorization: Token $LISTENBRAINZ_TOKEN" \
-  "https://api.listenbrainz.org/1/user/$LISTENBRAIN_USER/listens?count=100" \
+  "https://api.listenbrainz.org/1/user/$LISTENBRAINZ_USER/listens?count=100" \
   | python3 -c "
 import json, sys
 from collections import Counter
