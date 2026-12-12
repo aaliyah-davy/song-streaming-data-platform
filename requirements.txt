@@ -1,3 +1,12 @@
 pandas
 numpy
 ipykernel
+fastapi
+uvicorn
+pydantic
+psycopg[binary]
+confluent-kafka
+requests
+python-dotenv
+pytest
+httpx
