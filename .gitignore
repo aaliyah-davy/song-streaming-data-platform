@@ -1,10 +1,12 @@
 kafka_2.13-4.4.0.tgz
 kafka_2.13-4.4.0/
-.venv/
+venv/
 .env
 __pycache__/
 *.pyc
 .DS_Store
 tools/
 ._*
-data/
+data/raw/
+personal_notes/
+logs
