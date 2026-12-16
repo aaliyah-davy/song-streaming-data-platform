@@ -1,5 +1,6 @@
 pandas
 numpy
+chardet
 ipykernel
 fastapi
 uvicorn
@@ -10,3 +11,4 @@ requests
 python-dotenv
 pytest
 httpx
+duckdb
