@@ -8,6 +8,7 @@ POSTGRES_USER = os.getenv('POSTGRES_USER')
 POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD')
 POSTGRES_DB = os.getenv('POSTGRES_DB')
 POSTGRES_PORT = os.getenv('POSTGRES_PORT')
+POSTGRES_HOST = os.getenv('POSTGRES_HOST')
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CSV_FILE = ROOT_DIR / 'data/raw/csv/spotify_dataset.csv'
@@ -21,7 +22,7 @@ CSV_COLUMNS = ['Artist(s)','song','Length','Genre','Album',
 CSV_COLUMNS = [f'CAST("{col}" AS DOUBLE)' if col.startswith('Similarity Score') else f'"{col}"' for col in CSV_COLUMNS]
 CSV_COLUMNS = ', '.join(CSV_COLUMNS)
 
-conninfo = f'dbname={POSTGRES_DB} user={POSTGRES_USER} password={POSTGRES_PASSWORD} host=localhost port={POSTGRES_PORT}'
+conninfo = f'dbname={POSTGRES_DB} user={POSTGRES_USER} password={POSTGRES_PASSWORD} host={POSTGRES_HOST} port={POSTGRES_PORT}'
 
 json_sql = '''
         INSERT INTO raw.listenbrainz_listens (user_name, listened_at, recording_msid, payload)
