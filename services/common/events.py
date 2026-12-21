@@ -31,13 +31,3 @@ class TrackLiked(EventBaseModel):
 Event = Annotated[PlayStarted | PlayEnded | TrackLiked, Field(discriminator='event_type')]
 
 event_adapter = TypeAdapter(Event)
-
-
-# Write docs/events.md with one example JSON per event type.
-
-# Tests (tests/test_events.py), using pytest.mark.parametrize: each example passes; 
-# broken versions fail (missing event_id, 
-# 
-# negative ms_played, 
-# unknown event_type, 
-# event_time without a timezone).
