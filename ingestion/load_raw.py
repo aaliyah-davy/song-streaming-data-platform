@@ -34,7 +34,7 @@ json_sql = '''
 def load_csv(CSV_FILE, CSV_COLUMNS, conninfo):
     with duckdb.connect() as con:
         con.execute('INSTALL postgres; LOAD postgres;')
-        con.execute(f"ATTACH '{conninfo}' AS pg (TYPE POSTGRES);")
+        con.execute(f'ATTACH '{conninfo}' AS pg (TYPE POSTGRES);')
 
         con.execute('BEGIN TRANSACTION;')
         con.execute('DELETE FROM pg.raw.catalog_tracks;')
@@ -45,7 +45,7 @@ def load_csv(CSV_FILE, CSV_COLUMNS, conninfo):
             FROM read_csv(?,all_varchar=True);
             ''', [str(CSV_FILE)])
         con.execute('COMMIT;')
-        counts = con.sql("SELECT COUNT(*) FROM pg.raw.catalog_tracks;").limit(1).fetchall()[0][0]
+        counts = con.sql('SELECT COUNT(*) FROM pg.raw.catalog_tracks;').limit(1).fetchall()[0][0]
         print(f'Number of rows in raw.catalog_tracks: {counts:,}')
         con.close()
 
@@ -69,7 +69,7 @@ def listens_from_path(path):
 
 def load_json_files(JSON_FILES, json_sql, conninfo):
     with psycopg.connect(conninfo) as conn, conn.cursor() as cur:
-        cur.execute("SELECT count(*) FROM raw.listenbrainz_listens")
+        cur.execute('SELECT count(*) FROM raw.listenbrainz_listens')
         before = cur.fetchone()[0]
 
         total_rows = total_skipped = 0
@@ -94,6 +94,6 @@ def load_json_files(JSON_FILES, json_sql, conninfo):
         print(f'skipped (missing key fields): {total_skipped}')
         conn.close()
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     load_csv(CSV_FILE, CSV_COLUMNS, conninfo)
     load_json_files(JSON_FILES, json_sql, conninfo)
