@@ -19,8 +19,8 @@ Questions marked **(v1)** are the headline questions defined in METRICS.md.
 4. Which artists might this listener like based on their listening history?
 
 ### Artists
-1. How many listeners does this artist have per month?
-2. How much simulated revenue did this artist earn from streams this month? **(v1)**
+1. How many listeners does this artist have biweekly?
+2. How much simulated revenue did this artist earn from streams over the past two weeks? **(v1)**
 3. Which countries do most of their streams come from?
 
 ### Countries and Genres

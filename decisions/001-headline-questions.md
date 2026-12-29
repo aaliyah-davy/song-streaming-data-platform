@@ -1,6 +1,6 @@
 # Rationale Behind METRICS.md "Headliner" Questions (Real-World Relevance)
 
-1. How much did an artist earn from streams this month?
+1. How much did an artist earn from streams over the past two weeks?
    
 Of the users of this simulated platform, artists are most sensitive to stream counts and subsequent revenue generated. Artists have stake in how often a user plays a song and for what duration. In a real-world scenario, their revenue is one of the major factors deciding whether or not they stay on the platform, as well as the exposure that comes from, for example, recommendations and trending analytics that showcase their short-term popularity or growth. 
 
