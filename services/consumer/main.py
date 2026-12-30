@@ -1,4 +1,4 @@
-import os, psycopg, json, logging, signal, time
+import os, psycopg, json, logging, signal
 from dotenv import load_dotenv
 from psycopg.types.json import Jsonb
 from confluent_kafka import Consumer

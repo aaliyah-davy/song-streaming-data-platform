@@ -1,4 +1,4 @@
-from confluent_kafka import KafkaError, Message, Producer
+from confluent_kafka import KafkaError, KafkaException, Message, Producer
 from contextlib import asynccontextmanager
 from typing import Any
 from fastapi import FastAPI, HTTPException, status
@@ -69,6 +69,21 @@ class AcceptedResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+@app.get('/health')
+def health():
+    try:
+        producer.list_topics(timeout=2)
+        return {'status': 'ok'}
+    except KafkaException as e:
+        err = e.args[0]
+        if err.code() in (KafkaError._TIMED_OUT, KafkaError._TRANSPORT):
+            raise HTTPException(
+                status_code=503, detail=f'Kafka broker unavailable: {err.str()}'
+            )
+        raise HTTPException(
+            status_code=500, detail=f'Unexpected Kafka error: {err.str()}'
+        )
 
 @app.post(
     '/events', 
