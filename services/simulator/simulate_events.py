@@ -1,8 +1,13 @@
-import requests, random, uuid, time, argparse, csv
+import requests, random, uuid, time, argparse, csv, os
 import numpy as np
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
+CATALOG_URL = os.getenv('CATALOG_URL') # 8000
+COLLECTOR_URL = os.getenv('COLLECTOR_URL') # 8001
 
 REPLAY_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_DNS, 'song-streaming-data-platform')
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -11,7 +16,7 @@ logs_file.parent.mkdir(parents=True, exist_ok=True)
 
 
 def fetch_lb_listens():
-    users_url = 'http://127.0.0.1:8000/users'
+    users_url = f'{CATALOG_URL}/users'
     limit = 1000
     offset = 0
     user_ids = []
@@ -39,7 +44,7 @@ def fetch_lb_listens():
             offset = 0
             n_skipped = 0
             while True:
-                listens_url = f'http://127.0.0.1:8000/users/{user_id}/listens'
+                listens_url = f'{CATALOG_URL}/users/{user_id}/listens'
                 response = session.get(listens_url, params={'limit': limit, 'offset': offset})
                 response.raise_for_status()
                 listens = response.json()
@@ -65,7 +70,7 @@ def fetch_lb_listens():
     return lb_listens
 
 def fetch_sim_users():
-    users_url = 'http://127.0.0.1:8000/users'
+    users_url = f'{CATALOG_URL}/users'
     limit = 1000
     offset = 0
     sim_users = []
@@ -89,7 +94,7 @@ def fetch_sim_users():
     return sim_users
 
 def fetch_tracks():
-    track_url = 'http://127.0.0.1:8000/tracks'
+    track_url = f'{CATALOG_URL}/tracks'
     limit = 1000
     offset = 0
     tracks_info = []
@@ -434,7 +439,7 @@ def inject_problems(args, batch, injection_cursor, logs):
 
 
 def generate_post_events(args, users, current_times, ranked_track_info, lb_listens):
-    events_post_url = 'http://127.0.0.1:8001/events'
+    events_post_url = f'{COLLECTOR_URL}/events'
 
     batch = []
     logs = []

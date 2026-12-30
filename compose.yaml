@@ -1,11 +1,85 @@
 services:
+  catalog:
+    build: .
+    image: song-streaming-data-platform:latest
+    entrypoint: ["uvicorn", "services.catalog.main:app"]
+    command: ["--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: streaming
+      POSTGRES_PORT: 5432
+      POSTGRES_HOST: postgres
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  collector:
+    build: .
+    image: song-streaming-data-platform:latest
+    entrypoint: ["uvicorn", "services.collector.main:app"]
+    command: ["--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ports:
+      - "8001:8001"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  consumer:
+    build: .
+    image: song-streaming-data-platform:latest
+    entrypoint: ["python3", "-m", "services.consumer.main"]
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: streaming
+      POSTGRES_PORT: 5432
+      POSTGRES_HOST: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  simulator:
+    build: .
+    image: song-streaming-data-platform:latest
+    entrypoint: ["python3", "-m", "services.simulator.simulate_events"]
+    command: ["-m", "mixed"]
+    environment:
+      CATALOG_URL: http://catalog:8000
+      COLLECTOR_URL: http://collector:8001
+    depends_on:
+      catalog:
+        condition: service_healthy
+      collector:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+
   postgres:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_USER: user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_DB: streaming
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
@@ -20,7 +94,7 @@ services:
   kafka:
     image: apache/kafka:4.4.0
     ports: 
-      - 9094:9094
+      - "9094:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -45,6 +119,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+
+
 
 volumes:
   pgdata:
