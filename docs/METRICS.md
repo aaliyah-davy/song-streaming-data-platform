@@ -1,13 +1,13 @@
-# Headliner Questions
-1. How much did an artist earn from streams this month?
+# Headline Questions
+1. How much did an artist earn from streams over the past two weeks?
 2. What are the top 5 trending songs this week?
-3. What is a given lister's most streamed artist?
-4. How wrong would payouts be without deduplication?
+3. What is a given listener's most streamed artist?
+4. How wrong would payouts be overall without deduplication?
 
-## Question 1: How much did an artist earn from streams this month?
-- revenue: amount earned by artist per stream instance (streams x $0.004)
+## Question 1: How much did an artist earn from streams over the past two weeks?
+- revenue: amount earned by artist per stream instance (streams x $0.005)
 - streams: plays that last at least 30 seconds
-- month: 28 days
+- two weeks: 14 days
 * Fields needed: track_id, event_date, ms_played
 * Catalog: artist_name
 
@@ -23,8 +23,8 @@
 * Fields needed: track_id, ms_played
 * Catalog: artist_name
 
-## Question 4: How wrong would payouts be without deduplication?
-- revenue: amount earned by artist per stream instance (streams x $0.004)
+## Question 4: How wrong would payouts be overall without deduplication?
+- revenue: total amount earned by artist per stream instance (streams x $0.005)
 - deduplication: preventing play instances (user_id, event_date) from appearing more than once
 * Fields needed: user_id, track_id, ms_played, event_date
 * Catalog: artist_name
