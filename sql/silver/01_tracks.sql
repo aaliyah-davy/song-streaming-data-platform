@@ -1,4 +1,4 @@
-DROP MATERIALIZED VIEW IF EXISTS silver.tracks;
+DROP MATERIALIZED VIEW IF EXISTS silver.tracks CASCADE;
 
 CREATE MATERIALIZED VIEW silver.tracks AS 
 WITH catalog_w_cleaned_columns AS (
