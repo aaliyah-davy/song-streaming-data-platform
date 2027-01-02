@@ -14,7 +14,5 @@ SELECT
     user_stream_count
 FROM stream_counts
 WHERE rnk = 1
-    -- AND user_id = 'u_lb_a271b5bb2d'; # Example
-ORDER BY user_stream_count DESC
-LIMIT 10;
+ORDER BY user_stream_count DESC;
 

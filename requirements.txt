@@ -13,3 +13,5 @@ pytest
 httpx
 duckdb
 httpx2
+streamlit
+sqlalchemy

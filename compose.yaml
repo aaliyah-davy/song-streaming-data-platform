@@ -5,9 +5,9 @@ services:
     entrypoint: ["uvicorn", "services.catalog.main:app"]
     command: ["--host", "0.0.0.0", "--port", "8000"]
     environment:
-      POSTGRES_USER: user
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: streaming
+      POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_PORT: 5432
       POSTGRES_HOST: postgres
     ports:
@@ -45,9 +45,9 @@ services:
     image: song-streaming-data-platform:latest
     entrypoint: ["python3", "-m", "services.consumer.main"]
     environment:
-      POSTGRES_USER: user
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: streaming
+      POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_PORT: 5432
       POSTGRES_HOST: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -72,14 +72,34 @@ services:
         condition: service_healthy
     volumes:
       - ./logs:/app/logs
-
+  
+  streamlit:
+    build: .
+    image: song-streaming-data-platform:latest
+    entrypoint: ["streamlit", "run", "services/dashboard/main.py"]
+    command: ["--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      DASHBOARD_DATABASE_URL: "postgresql+psycopg://${DASHBOARD_USER}:${DASHBOARD_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+    ports:
+      - "8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      
   postgres:
     image: postgres:18
     restart: unless-stopped
     environment:
-      POSTGRES_USER: user
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: streaming
+      POSTGRES_DB: ${POSTGRES_DB}
+      DASHBOARD_USER: ${DASHBOARD_USER}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
@@ -97,6 +117,7 @@ services:
       - "9094:9094"
     environment:
       KAFKA_NODE_ID: 1
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms512m"
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -116,7 +137,9 @@ services:
       - kafkadata:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
-      interval: 10s
+      interval: 30s
+      start_period: 30s
+      start_interval: 5s
       timeout: 10s
       retries: 10
 
